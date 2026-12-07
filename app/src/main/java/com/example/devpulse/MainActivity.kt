@@ -14,12 +14,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.text.HtmlCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.devpulse.databinding.ActivityMainBinding
 import com.example.devpulse.ui.common.UiState
+import com.example.devpulse.ui.detail.ArticleDetailActivity
 import com.example.devpulse.ui.home.ArticleAdapter
 import com.example.devpulse.ui.home.HomeViewModel
 
@@ -32,7 +34,11 @@ class MainActivity : AppCompatActivity() {
 
     // 列表适配器：用尾随 Lambda 传入点击某篇文章后的处理逻辑（Phase 2 再跳 WebView 详情页）
     private val articleAdapter = ArticleAdapter{ article ->
-        Toast.makeText(this,"点击了：${article.title}",Toast.LENGTH_SHORT).show()
+        val cleanTitle = HtmlCompat.fromHtml(
+            article.title,
+            HtmlCompat.FROM_HTML_MODE_LEGACY
+        ).toString()
+        ArticleDetailActivity.start(this,cleanTitle,article.link)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
