@@ -18,6 +18,9 @@ import androidx.core.text.HtmlCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.devpulse.databinding.ActivityMainBinding
 import com.example.devpulse.ui.common.UiState
@@ -29,17 +32,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
-    // 通过 activity-ktx 委托获取 ViewModel：屏幕旋转重建 Activity 时会自动复用同一个实例
-    private val viewModel : HomeViewModel by viewModels()
-
-    // 列表适配器：用尾随 Lambda 传入点击某篇文章后的处理逻辑（Phase 2 再跳 WebView 详情页）
-    private val articleAdapter = ArticleAdapter{ article ->
-        val cleanTitle = HtmlCompat.fromHtml(
-            article.title,
-            HtmlCompat.FROM_HTML_MODE_LEGACY
-        ).toString()
-        ArticleDetailActivity.start(this,cleanTitle,article.link)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -49,63 +41,44 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         applySystemBarInsets()
-        setupViews()
-        observeUiState()
+        setupNavigation()
 
     }
 
     // 给根布局加上系统状态栏和底部导航栏的内边距，防止标题栏与手机状态栏重叠
     private fun applySystemBarInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root){ view,insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(systemBars.left,systemBars.top,systemBars.right,systemBars.bottom)
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
     }
 
-    private fun setupViews() {
-        binding.rvArticles.layoutManager = LinearLayoutManager(this)
-        binding.rvArticles.adapter = articleAdapter
+    private fun setupNavigation() {
+        // 使用fragmentContainerView时，必须通过supportFragmentManager来获取NavHostFragment
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.navHostFragment) as NavHostFragment
+        val navController = navHostFragment.navController
 
-        //下拉刷新时，通知ViewModel重新拉取第0页数据
-        binding.swipRefresh.setOnRefreshListener {
-            viewModel.loadHomeArticles(page = 0)
-        }
+        //声明这四个都是顶级页面，切换tab时顶部toolbar不会错误显示返回箭头
+        val appBarConfig = AppBarConfiguration(
+            setOf(
+                R.id.homeFragment,
+                R.id.topicsFragment,
+                R.id.bookmarksFragment,
+                R.id.profileFragment
+            )
+        )
 
-        //出错页面点击“重新加载按钮，同样通知ViewModel重新拉取
-        binding.btnRetry.setOnClickListener {
-            viewModel.loadHomeArticles(page = 0)
-        }
-    }
-
-    // 观察ViewModel暴露的只读LiveData，实现“数据状态驱动界面刷新
-    private fun observeUiState() {
-        viewModel.articleState.observe(this){ state ->
-            when (state) {
-                is UiState.Loading -> {
-                    // 显示下拉转圈动画，同时隐藏错误占位层
-                    binding.swipRefresh.isRefreshing = true
-                    binding.layoutError.isVisible = false
-                }
-
-                is UiState.Success -> {
-                    binding.swipRefresh.isRefreshing = false
-                    binding.layoutError.isVisible = false
-                    binding.rvArticles.isVisible = true
-                    //显示列表并把最新文章交给ListAdapter去Diff计算并刷新RecyclerView
-                    articleAdapter.submitList(state.data)
-                }
-
-                is UiState.Error -> {
-                    binding.swipRefresh.isRefreshing = false
-                    binding.rvArticles.isVisible = false
-                    binding.layoutError.isVisible = true
-                    binding.tvErrorMessage.text = state.message
-                }
-            }
-        }
+        //顶部标题栏联动，切换tab时自动更新Toolbar文字
+        binding.toolbar.setupWithNavController(navController, appBarConfig)
+        // 底部导航栏联动，点击图标自动切换到导航图里相同ID的Fragment
+        binding.bottomNav.setupWithNavController(navController)
     }
 }
+
+
+
 
 
 

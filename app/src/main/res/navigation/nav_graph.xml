@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <!-- android:label 会自动同步显示到顶部 Toolbar 标题栏 -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.devpulse.ui.home.HomeFragment"
+        android:label="DevPulse" />
+
+    <fragment
+        android:id="@+id/topicsFragment"
+        android:name="com.example.devpulse.ui.topics.TopicsFragment"
+        android:label="知识体系" />
+
+    <fragment
+        android:id="@+id/bookmarksFragment"
+        android:name="com.example.devpulse.ui.bookmarks.BookmarksFragment"
+        android:label="我的收藏" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.devpulse.ui.profile.ProfileFragment"
+        android:label="个人中心" />
+
+</navigation>

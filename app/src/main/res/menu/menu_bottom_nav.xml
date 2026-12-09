@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 重点：这 4 个 id 必须与下面 nav_graph.xml 中 4 个 fragment 的 id 完全一致 -->
+    <item
+        android:id="@+id/homeFragment"
+        android:icon="@drawable/ic_nav_home"
+        android:title="首页" />
+
+    <item
+        android:id="@+id/topicsFragment"
+        android:icon="@drawable/ic_nav_topics"
+        android:title="体系" />
+
+    <item
+        android:id="@+id/bookmarksFragment"
+        android:icon="@drawable/ic_nav_bookmarks"
+        android:title="收藏" />
+
+    <item
+        android:id="@+id/profileFragment"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="我的" />
+
+</menu>
