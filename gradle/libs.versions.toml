@@ -20,6 +20,8 @@ okhttp = "4.12.0"
 navigation = '2.8.7'
 navigationFragmentKtx = "2.10.2"
 navigationUiKtx = "2.10.2"
+ksp = "2.3.6"
+room = "2.7.2"
 
 
 [libraries]
@@ -62,8 +64,14 @@ androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation
 navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
 navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
 
+# Room 本地数据库
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
