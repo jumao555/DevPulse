@@ -65,8 +65,6 @@ dependencies {
 
     // Kotlin 协程 & 网络层
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.navigation.fragment.ktx)
-    implementation(libs.navigation.ui.ktx)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
