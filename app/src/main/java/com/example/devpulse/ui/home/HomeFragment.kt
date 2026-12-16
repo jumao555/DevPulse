@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.devpulse.databinding.FragmentHomeBinding
 import com.example.devpulse.ui.common.UiState
 import com.example.devpulse.ui.detail.ArticleDetailActivity
+import com.google.android.material.snackbar.Snackbar
 
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
@@ -81,6 +82,19 @@ class HomeFragment : Fragment() {
                     binding.layoutError.isVisible = true
                     binding.tvErrorMessage.text  = state.message
                 }
+            }
+        }
+
+        //2.观察下拉刷新转圈状态
+        viewModel.isRefreshing.observe(viewLifecycleOwner){refreshing ->
+            binding.swipRefresh.isRefreshing = refreshing
+        }
+
+        //3.观察离线轻提示，弹出Snackbar 后立即通知ViewModel清空，防止切Tab回来重复弹
+        viewModel.offlineNotice.observe(viewLifecycleOwner){message ->
+            if (message != null) {
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+                viewModel.clearOfflineNotice()
             }
         }
     }

@@ -53,6 +53,7 @@ class HomeViewModel(
         viewModelScope.launch{
             val hasCache  = repository.hasCache()
 
+            // 如果本地还没任何缓存，才把主状态切成 Loading；已有缓存时直接让列表继续显示
             if (!hasCache) {
                 _articleState.value = UiState.Loading
             }
@@ -63,19 +64,22 @@ class HomeViewModel(
                 result.onFailure { throwable ->
                     val errorMsg = throwable.localizedMessage ?: "网络开小差了，请稍后重试"
                     if (repository.hasCache()) {
+                        // 有本地缓存时：保住屏幕上的离线文章，只发一条轻提示
                         _offlineNotice.value = "当前处于离线状态，已展示本地缓存"
 
                     } else {
+                        // 本地无缓存且网络失败：切到全屏错误重试页
                         _articleState.value = UiState.Error(errorMsg)
                     }
                 }
             }finally {
+                // finally 块保证不管请求成功、失败还是异常，下拉转圈都一定会停止
                 _isRefreshing.value = false
             }
         }
 
     }
-
+    // UI 弹完轻提示后调用此方法清空消息，避免屏幕旋转或切回 Tab 时再次弹出
     fun clearOfflineNotice() {
         _offlineNotice.value = null
     }
